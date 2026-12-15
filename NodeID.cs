@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 
-public struct NodeId
+public readonly struct NodeId
 {
     readonly private ushort _location;
     readonly private InlineArray3<byte> _instance;
