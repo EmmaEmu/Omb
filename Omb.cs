@@ -5,10 +5,10 @@ namespace Omb;
 public class Omb
 {
     private Type[] _idMap = new Type[1];
-    private List<SapList<object>> _volatilePool = new();
-    private List<object> _uniquePool = new();
+    private readonly List<SapList<object>> _volatilePool = [];
+    private readonly List<object> _uniquePool = [];
 
-    public NodeId Spawn<T>(T node, bool isVolatile = false) where T: notnull
+    public NodeID Spawn<T>(T node, bool isVolatile = false) where T : notnull
     {
         var storage = _uniquePool;
 
@@ -23,7 +23,8 @@ public class Omb
             _idMap = [.. _idMap, nodeType];
         }
 
-        if (isVolatile) {
+        if (isVolatile)
+        {
             // Create a list to store this node type if one does not exist yet.
             if (typeIndex == -1)
             {
@@ -34,6 +35,15 @@ public class Omb
 
         instanceIndex = storage.Count;
         storage.Add(node);
-        return new NodeId((ushort)typeIndex, instanceIndex, isVolatile);
+        return new NodeID((ushort)typeIndex, instanceIndex, isVolatile);
+    }
+
+    public T Get<T>(NodeID nodeID) {
+        if (!nodeID.IsVolatile)
+        {
+            return (T)_uniquePool[nodeID.Instance];
+        }
+
+        return (T)_volatilePool[nodeID.TypeID][nodeID.Instance];
     }
 }
